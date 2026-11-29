@@ -1,0 +1,4 @@
+aiogram>=3.13,<4
+aiohttp>=3.9
+yt-dlp>=2024.10.7
+python-dotenv>=1.0
