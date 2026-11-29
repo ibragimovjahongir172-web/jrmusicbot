@@ -19,7 +19,7 @@ from aiogram.types import (
     Message,
 )
 from aiogram.utils.keyboard import InlineKeyboardBuilder
-
+from aiohttp import web
 import config
 from services import cache, deezer, downloader
 from services.deezer import Track
@@ -205,11 +205,26 @@ async def deliver(msg: Message, track: Track, kind: str):
         await status.edit_text("❌ Yuklab bo'lmadi. Birozdan so'ng qayta urinib ko'ring yoki boshqa qo'shiqni tanlang.")
 
 
+
+async def start_web():
+    async def health(request):
+        return web.Response(text="OK")
+
+    app = web.Application()
+    app.router.add_get("/", health)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    await web.TCPSite(runner, "0.0.0.0", int(os.getenv("PORT", "10000"))).start()
+
+
+
+
 async def main():
     if not config.BOT_TOKEN:
         raise SystemExit("BOT_TOKEN .env faylida ko'rsatilmagan!")
     bot = Bot(config.BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
     dp = Dispatcher()
+    await start_web()
     dp.include_router(router)
     try:
         await dp.start_polling(bot)
